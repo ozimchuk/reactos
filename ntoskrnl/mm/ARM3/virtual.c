@@ -3220,9 +3220,10 @@ NtProtectVirtualMemory(IN HANDLE ProcessHandle,
     _SEH2_TRY
     {
         //
-        // Return data to user
+        // Return data to user. The old protection is only known on success
         //
-        *UnsafeOldAccessProtection = OldAccessProtection;
+        if (NT_SUCCESS(Status))
+            *UnsafeOldAccessProtection = OldAccessProtection;
         *UnsafeBaseAddress = BaseAddress;
         *UnsafeNumberOfBytesToProtect = NumberOfBytesToProtect;
     }
