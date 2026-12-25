@@ -280,7 +280,8 @@ NtReplyPort(IN HANDLE PortHandle,
     if ((WakeupThread->LpcReplyMessageId != CapturedReplyMessage.MessageId) ||
         ((LpcpGetMessageFromThread(WakeupThread)) &&
         (LpcpGetMessageType(&LpcpGetMessageFromThread(WakeupThread)-> Request)
-            != LPC_REQUEST)))
+            != LPC_REQUEST)) ||
+        !LpcpValidateClientPort(WakeupThread, Port))
     {
         /* It isn't, fail */
         LpcpFreeToPortZone(Message, LPCP_LOCK_HELD | LPCP_LOCK_RELEASE);
@@ -524,7 +525,8 @@ NtReplyWaitReceivePortEx(IN HANDLE PortHandle,
         if ((WakeupThread->LpcReplyMessageId != CapturedReplyMessage.MessageId) ||
             ((LpcpGetMessageFromThread(WakeupThread)) &&
              (LpcpGetMessageType(&LpcpGetMessageFromThread(WakeupThread)->Request)
-                != LPC_REQUEST)))
+                != LPC_REQUEST)) ||
+            !LpcpValidateClientPort(WakeupThread, Port))
         {
             /* It isn't, fail */
             LpcpFreeToPortZone(Message, LPCP_LOCK_HELD | LPCP_LOCK_RELEASE);
