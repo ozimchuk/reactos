@@ -1384,6 +1384,9 @@ PspQueryJobLimitInformation(
 {
     PKTHREAD CurrentThread = KeGetCurrentThread();
 
+    /* Zero everything, including IoInfo and the padding, to avoid kernel memory leaks */
+    RtlZeroMemory(ExtendedLimit, sizeof(*ExtendedLimit));
+
     /* Lock the job object */
     KeEnterGuardedRegionThread(CurrentThread);
     ExAcquireResourceSharedLite(&Job->JobLock, TRUE);
@@ -1410,9 +1413,6 @@ PspQueryJobLimitInformation(
         ExtendedLimit->PeakJobMemoryUsed = Job->PeakJobMemoryUsed << PAGE_SHIFT;
 
         KeReleaseGuardedMutexUnsafe(&Job->MemoryLimitsLock);
-
-        /* Zero out IoInfo to avoid kernel memory leaks */
-        RtlZeroMemory(&ExtendedLimit->IoInfo, sizeof(ExtendedLimit->IoInfo));
     }
 
     /* Release the job lock */
